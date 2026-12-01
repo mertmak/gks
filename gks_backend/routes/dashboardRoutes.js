@@ -2,6 +2,8 @@ const { validateQuery, logsQuery, presenceQuery, dashboardQuery: dashboardSchema
 const { presence, LOOKBACK_MS } = require('../utils/presence');
 const { businessToday } = require('../utils/attendance');
 const { monthlyTrendQuery } = require('../services/dashboardTrends');
+const { attendance } = require('../services/attendance');
+const { absenceStreaks, missingExits, offShiftInside, ABSENCE_MIN_DAYS, NIGHT_CHECK } = require('../utils/alerts');
 const dashboardQuery = query => new sql.Request().input('today', sql.Date, businessToday()).query(query);
 const express = require('express');
 const router = express.Router();
@@ -231,21 +233,47 @@ router.get('/door-logs', verifyToken, validateQuery(logsQuery), async (req, res,
     }
 });
 
+const fmt = d => d.toISOString().replace('T', ' ').slice(0, 23);
+const dayOffset = (day, n) => new Date(+new Date(`${day}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+// Accepted reads of active personnel in the 24 hours up to `asOf` → Map of who is inside.
+async function insideAt(asOf) {
+    const events = (await new sql.Request().input('from', sql.NVarChar, fmt(new Date(asOf - LOOKBACK_MS))).input('to', sql.NVarChar, fmt(asOf)).query(`
+        SELECT L.User_ID, L.Zaman, COALESCE(L.Gecis_Anlami, D.Kapi_Turu) AS Kapi_Turu, D.Kapi_Adi
+        FROM Logs L JOIN Doors D ON D.ID = L.Door_ID JOIN Users U ON U.ID = L.User_ID
+        WHERE L.Basarili_Mi = true AND U.Durum = true AND L.Zaman > CAST(@from AS timestamp) AND L.Zaman <= CAST(@to AS timestamp)
+        ORDER BY L.Zaman, L.ID`)).recordset;
+    return presence(events);
+}
+const usersOf = async ids => ids.length ? (await new sql.Request().input('ids', sql.IntArray, ids).query('SELECT ID AS User_ID, Ad_Soyad, Sicil_No, Departman FROM Users WHERE ID = ANY(@ids) ORDER BY Departman, Ad_Soyad')).recordset : [];
+
 // Personnel inside at `tarih saat` (default: now; the demo uses its reference date with the current clock).
 router.get('/presence', verifyToken, validateQuery(presenceQuery), async (req, res, next) => {
     try {
         const tarih = req.validatedQuery.tarih ?? businessToday();
         const saat = req.validatedQuery.saat ?? require('../config/business').time();
-        const asOf = new Date(`${tarih}T${saat}:59.999Z`);
-        const fmt = d => d.toISOString().replace('T', ' ').slice(0, 23);
-        const events = (await new sql.Request().input('from', sql.NVarChar, fmt(new Date(asOf - LOOKBACK_MS))).input('to', sql.NVarChar, fmt(asOf)).query(`
-            SELECT L.User_ID, L.Zaman, COALESCE(L.Gecis_Anlami, D.Kapi_Turu) AS Kapi_Turu, D.Kapi_Adi
-            FROM Logs L JOIN Doors D ON D.ID = L.Door_ID JOIN Users U ON U.ID = L.User_ID
-            WHERE L.Basarili_Mi = true AND U.Durum = true AND L.Zaman > CAST(@from AS timestamp) AND L.Zaman <= CAST(@to AS timestamp)
-            ORDER BY L.Zaman, L.ID`)).recordset;
-        const inside = presence(events);
-        const users = inside.size ? (await new sql.Request().input('ids', sql.IntArray, [...inside.keys()]).query('SELECT ID AS User_ID, Ad_Soyad, Sicil_No, Departman FROM Users WHERE ID = ANY(@ids) ORDER BY Departman, Ad_Soyad')).recordset : [];
-        res.json({ tarih, saat, kisiler: users.map(u => ({ ...u, ...inside.get(u.User_ID) })) });
+        const inside = await insideAt(new Date(`${tarih}T${saat}:59.999Z`));
+        res.json({ tarih, saat, kisiler: (await usersOf([...inside.keys()])).map(u => ({ ...u, ...inside.get(u.User_ID) })) });
+    } catch (err) { next(err); }
+});
+
+// Absence streaks (14 days), missing exits (7 days) and people inside at the last 03:00 without a shift.
+router.get('/dashboard/alerts', verifyToken, async (req, res, next) => {
+    try {
+        const today = businessToday();
+        const saat = require('../config/business').time();
+        const now = new Date(`${today}T${saat}:59.999Z`);
+        const nightDay = saat >= NIGHT_CHECK ? today : dayOffset(today, -1);
+        const nightAt = new Date(`${nightDay}T${NIGHT_CHECK}:00Z`);
+        const [rows, inside] = await Promise.all([attendance(dayOffset(today, -14), today), insideAt(nightAt)]);
+        const nightRows = rows.filter(r => r.TarihStr === nightDay || r.TarihStr === dayOffset(nightDay, -1));
+        const night = new Set(offShiftInside(inside, nightRows, nightAt));
+        const weekAgo = dayOffset(today, -7);
+        res.json({
+            tarih: today,
+            devamsizlik: { enAz: ABSENCE_MIN_DAYS, kisiler: absenceStreaks(rows, now) },
+            cikisYok: { baslangic: weekAgo, kayitlar: missingExits(rows.filter(r => r.TarihStr >= weekAgo), now) },
+            geceIceride: { tarih: nightDay, saat: NIGHT_CHECK, kisiler: (await usersOf([...night])).map(u => ({ ...u, ...inside.get(u.User_ID) })) }
+        });
     } catch (err) { next(err); }
 });
 

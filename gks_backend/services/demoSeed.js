@@ -5,7 +5,7 @@ const { referenceDate, accountName } = require('../config/demo');
 const { templates, savePlan } = require('./floorPlan');
 const { attendance } = require('./attendance');
 const factory = require('./demoCompany');
-const version = 'v5-izin-bakiyesi-2026-11-02';
+const version = 'v6-uyarilar-2026-12-01';
 
 const seeded = async tx => (await new sql.Request(tx).input('version', sql.NVarChar, version)
     .query('SELECT Version FROM GksSeedState WHERE Version=@version')).recordset.length > 0;

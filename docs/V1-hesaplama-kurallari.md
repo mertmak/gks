@@ -63,6 +63,11 @@ Devir bakiyesi (`Users.Izin_Devir_Gun`, `Izin_Devir_Tarihi`) o tarihteki kalan i
 
 `GET /api/presence` (İçeridekiler sayfası) verilen anda (varsayılan şimdi; demoda referans tarihi ve güncel saat) binada olan aktif personeli listeler. O andan önceki 24 saatin başarılı okutmaları sırayla işlenir: son `Ana Giriş` sonrasında `Ana Çıkış` yoksa kişi içeridedir. Konum puantajdaki eşleşmeyle aynıdır: `Yemekhane Giriş`ten `Yemekhane Çıkış`a kadar Yemekhane, `Mola / Sigara Alanı` okutmasından sonraki ilk başka okutmaya kadar Mola alanı, diğer durumlarda Bina içi. 24 saatten eski girişler, çıkış unutulmuş olsa da sayılmaz. Okutmalar yalnız geçiş anlamını sakladığı için kat veya bölge bazlı konum verilmez.
 
+`GET /api/dashboard/alerts` (Ana Sayfa → Uyarılar) puantaj hesabından üç liste üretir. Bir gün ancak olay penceresi kapandıktan sonra sayılır, yani süren bir vardiya uyarı vermez.
+- **Art arda devamsızlık:** son 14 günde hâlâ süren, en az 3 iş günü üst üste `Devamsız`. Hafta tatili, resmi tatil ve vardiyasız günler seriyi ne bozar ne uzatır; izin veya giriş seriyi bitirir.
+- **Çıkış okutmayanlar:** son 7 günde durumu `Çıkış Yok` içeren vardiyalar (tatil mesaisi dahil).
+- **Gece içeride kalanlar:** son 03:00'te (saat 03:00'ten önceyse bir önceki günün 03:00'ü) içeride görünen ve o an önceki ya da aynı günün vardiyası kapsamayan aktif personel. Bu anda izinli olanlar da vardiyada sayılmaz.
+
 ## Yönetici kararı ve geçmiş
 
 Hesaplanan süre, onaylanan süre ve hak edilen mesai ayrı alanlardır. Sıfır dakika onayı geçerli karardır. Onay sınırı sunucuda yeniden hesaplanan süreye göre `0–min(2880, hesaplanan+120)`; red/beklemede onaylanan süre sıfırdır. Toplu karar atomiktir. Ayrıntılar ve geçmiş kart/vardiya/çalışma dönemi sınırları [README](../README.md) içinde açıklanır.
