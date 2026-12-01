@@ -39,8 +39,10 @@ test('demo denies every business mutation even with an admin token', { skip: pro
     // The whole year reads as a working factory: no rows the calendar cannot explain.
     const year=await require('../services/attendance').attendance('2025-11-01','2026-10-30');
     const statuses=new Set(year.map(row=>row.Durum));
-    for(const status of ['Normal','Geç Kaldı','Erken Çıktı','Devamsız','Çıkış Yok','Mola Aşımı','Hafta Tatili','Tatil Mesaisi','Yıllık İzin','Raporlu','Mazeret İzni','Resmi Tatil']) assert.ok(statuses.has(status),status);
-    for(const status of ['Giriş Yok','Vardiya Yok','İzin Çakışması','Tatil Mesaisi / Çıkış Yok']) assert.ok(!statuses.has(status),status);
+    for(const status of ['Normal','Geç Kaldı','Erken Çıktı','Devamsız','Çıkış Yok','Mola Aşımı','Hafta Tatili','Tatil Mesaisi','Yıllık İzin','Raporlu','Mazeret İzni','Resmi Tatil','Tatil Mesaisi / Çıkış Yok']) assert.ok(statuses.has(status),status);
+    // Only the two alert scenarios on 29 October lack a holiday check-out.
+    assert.deepEqual(year.filter(row=>row.Durum==='Tatil Mesaisi / Çıkış Yok').map(row=>row.TarihStr),['2026-10-29','2026-10-29']);
+    for(const status of ['Giriş Yok','Vardiya Yok','İzin Çakışması']) assert.ok(!statuses.has(status),status);
     const pending=year.filter(row=>row.Hesaplanan_Dk>0&&row.Mesai_Durumu==='Bekliyor');
     assert.ok(pending.length>0&&pending.every(row=>row.TarihStr>'2026-10-23'),'only the last week waits for an overtime decision');
     assert.equal(year.filter(row=>row.Hesaplanan_Dk>0&&row.Mesai_Durumu!=='Bekliyor').length,await count('SELECT COUNT(*) AS n FROM Mesai_Onaylari'));

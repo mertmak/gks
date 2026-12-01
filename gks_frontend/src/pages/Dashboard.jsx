@@ -6,6 +6,7 @@ import { socket } from '../api/socket';
 import StatCard        from '../components/dashboard/StatCard';
 import RecentLogsTable from '../components/dashboard/RecentLogsTable';
 import QuickLinks      from '../components/dashboard/QuickLinks';
+import AlertsCard      from '../components/dashboard/AlertsCard';
 
 // Recharts ayrı parçada: kartlar ve tablo grafikleri beklemeden çizilir.
 const TrendChart = lazy(() => import('../components/dashboard/TrendChart'));
@@ -158,6 +159,8 @@ function Dashboard() {
           }
         />
       </div>
+
+      <AlertsCard />
 
       {/* GRAFİKLER */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">

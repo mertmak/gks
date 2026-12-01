@@ -323,6 +323,34 @@ function build() {
     }
     logs.sort((a, b) => a.Zaman.localeCompare(b.Zaman));
 
+    // Ana Sayfa alerts near the reference date, chosen without the random stream so the rest
+    // of the company stays the same: two ongoing absences, forgotten exits, two people inside at night.
+    const byDay = new Map();
+    for (const log of logs) if (log.person) {
+        const key = `${log.person.Sicil_No} ${log.Zaman.slice(0, 10)}`;
+        if (!byDay.has(key)) byDay.set(key, []);
+        byDay.get(key).push(log);
+    }
+    const dayLogs = (person, key) => byDay.get(`${person.Sicil_No} ${key}`) ?? [];
+    const drop = new Set(), chosen = new Set();
+    const scenario = (shiftKey, keys, doors) => {
+        const person = people.find(p => !chosen.has(p) && !p.leader && !p.periods.at(-1)[1] && keys.every(key =>
+            shiftOn(p, key)?.key === shiftKey && !busy.get(p).has(key) && dayLogs(p, key).some(l => l.door === 'giris') && dayLogs(p, key).some(l => l.door === 'cikis')));
+        if (!person) throw new Error(`demo alert scenario: no ${shiftKey} person for ${keys}`);
+        chosen.add(person);
+        for (const key of keys) for (const log of dayLogs(person, key)) if (!doors || doors.includes(log.door)) drop.add(log);
+    };
+    // Weekdays only; 29 October is Cumhuriyet Bayramı (office off, neutral in an absence streak).
+    const span = (from, to) => days(addDays(referenceDate, from), addDays(referenceDate, to)).filter(key => ![0, 6].includes(weekday(key)) && !holidayDays.has(key));
+    scenario('ofis', span(-7, 0));             // absent since the Friday before the reference week
+    scenario('ofis', span(-4, 0));             // absent since Monday
+    scenario('ofis', span(-3, -3), ['cikis']); // forgot to check out
+    scenario('sabah', span(-2, -2), ['cikis']);
+    // Production works on the holiday; these two are still inside at 03:00 on the reference day.
+    scenario('sabah', ['2026-10-29'], ['cikis']);
+    scenario('aksam', ['2026-10-29'], ['cikis']);
+    for (let i = logs.length - 1; i >= 0; i--) if (drop.has(logs[i])) logs.splice(i, 1);
+
     // Audit history written by the people who would have done the work.
     const hr = username(people.find(person => person.Gorev === 'İK Uzmanı').Ad_Soyad);
     const it = username(people.find(person => person.Gorev === 'BT Sorumlusu').Ad_Soyad);
