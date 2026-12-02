@@ -2,7 +2,7 @@
 
 GKS; personel, kapı yetkisi, vardiya, izin ve devam/mesai akışlarını bir araya getiren bağımsız, kişisel bir full-stack portföy projesidir. Fiziksel cihaz katmanı sentetik geçiş kayıtlarıyla temsil edilir; uygulama ticari bir erişim kontrol ürünü değildir.
 
-V2 yayında. Salt okunur demo: **https://gksdemo.com** ("Demoyu İncele" ile giriş; veriler sentetik, değişiklik işlemleri kapalı). Tam yönetim işlemleri için aşağıdaki yerel kurulum kullanılabilir.
+V2.1 yayında. Salt okunur demo: **https://gksdemo.com** ("Demoyu İncele" ile giriş; veriler sentetik, değişiklik işlemleri kapalı). Tam yönetim işlemleri için aşağıdaki yerel kurulum kullanılabilir.
 
 React/Vite arayüzü, Express API, PostgreSQL ve Socket.IO kullanır. Puantaj/gece vardiyası hesabı, transaction ile audit tutarlılığı, rol denetimi, geçmiş kayıtların korunması ve tekrar üretilebilir sentetik veri projenin temel teknik konularıdır.
 
@@ -103,7 +103,7 @@ GitHub Actions yapılandırması birim testlerini, kod kontrolünü, derlemeyi v
 - Tesis tasarımı (Tesis Tasarımı menüsü): yönetici kat ekler, bölgeleri çokgen olarak çizer (köşe sürükleme, ekleme, silme; kendini kesen bölge kaydedilmez) ve kapıları bölge sınırlarına yerleştirir ya da plandan yeni kapı oluşturur. Kapı aynı kattaki iki bölgeyi ya da bir bölgeyi bina dışıyla bağlar ve tek yönlü (turnike) olabilir; panelde her yönün puantajdaki anlamı görünür. Aynı dikey gruptaki merdiven/asansör bölgeleri katları bağlar. Boş plana Ofis (tek kat) veya Fabrika (iki kat) şablonu uygulanabilir (eksik kapı türleri eklenir; simülasyon ortamında eklenen kapılara aktif personelin tamamı yetkilendirilir). Plan tek istekte bütün olarak kaydedilir ve kapı işlem loguna yazılır; düzenleme geniş ekranda yapılır, telefonda plan görüntülenir.
 - Simülasyon varsayılan kapalıdır, üretimde çalışmaz. Açılması için backend `ENABLE_SIMULATION=true`, frontend `VITE_ENABLE_SIMULATION=true` ve ayrı `gksreview_`/`gkstest_` veritabanı gerekir. Personel ve kapıları yalnız ekler; geçişlerde varsayılan olarak seçilen aralığın mevcut geçişlerini silip yeniden üretir.
 
-Yayın kapsamı, güncelleme ve geri dönüş adımları: [V2 sürüm notları](docs/V2-surum-notlari.md), [V1 sürüm notları](docs/V1-surum-notlari.md).
+Yayın kapsamı, güncelleme ve geri dönüş adımları: [V2.1 sürüm notları](docs/V2.1-surum-notlari.md), [V2 sürüm notları](docs/V2-surum-notlari.md), [V1 sürüm notları](docs/V1-surum-notlari.md).
 
 
 ## Mesai karar sözleşmesi (V1)
