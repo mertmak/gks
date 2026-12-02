@@ -72,5 +72,5 @@ jobs:
           env_dir="$RUNNER_TEMP/gks-env"
           mkdir -p "$env_dir"
           scripts/hosting/make-db-cert.sh "$env_dir/db-tls"
-          touch "$env_dir/backend.env" "$env_dir/postgres.env" "$env_dir/install.env"
-          GKS_ENV_DIR="$env_dir" GKS_SITE_ADDRESS=gks.example.test docker compose -f compose.hosting.yaml --profile install config -q
+          touch "$env_dir/backend.env" "$env_dir/postgres.env" "$env_dir/install.env" "$env_dir/umami.env"
+          GKS_ENV_DIR="$env_dir" GKS_SITE_ADDRESS=gks.example.test docker compose -f compose.hosting.yaml --profile install --profile analytics config -q

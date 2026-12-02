@@ -210,6 +210,48 @@ gks --profile install run --rm -e DB_NAME=gksdemo_restore -e RUNTIME_DB_USER=gks
 
 Ardından `install.env` dosyasını silin, `backend.env` içindeki `DB_NAME` değerini değiştirin ve `gks up -d --force-recreate backend` çalıştırın. Eski DB'yi doğrulama bitmeden silmeyin. Geri yükleme yayından önce en az bir kez denenmelidir.
 
+## 7. Ziyaret istatistiği (isteğe bağlı)
+
+[Umami](https://umami.is) ziyaretçi, sayfa, süre ve düğme tıklaması sayar; çerez kullanmaz ve IP adresini kaydetmez. Servis `analytics` profilindedir, kapalıyken frontend hiçbir izleme betiği yüklemez. Betik sayfa adreslerinin sorgu kısmını (`?tarih=…`) göndermez. Sayılan düğmeler koddaki `data-umami-event` adlarıdır.
+
+Önce istatistik adının (ör. `stats.gks.example.com`) A kaydını sunucuya yöneltin. Ayrı veritabanını ve rolünü oluşturun:
+
+```sh
+gks exec postgres psql -U gks_admin -d postgres -c 'CREATE ROLE umami LOGIN'
+gks exec postgres psql -U gks_admin -d postgres -c '\password umami'
+gks exec postgres psql -U gks_admin -d postgres -c 'CREATE DATABASE umami OWNER umami'
+gks exec postgres psql -U gks_admin -d postgres -c 'REVOKE CONNECT ON DATABASE umami FROM PUBLIC'
+```
+
+`/opt/gks/env/umami.env` (`600`; parolada URL'de özel anlamı olan karakter kullanmayın, `openssl rand -hex 24` uygundur):
+
+```sh
+DATABASE_URL=postgresql://umami:<parola>@postgres:5432/umami?sslmode=verify-full&sslrootcert=/run/gks/db-ca.crt
+APP_SECRET=<openssl rand -hex 32>
+TWO_FACTOR_ENCRYPTION_KEY=<openssl rand -hex 32>
+```
+
+`compose.env` dosyasına `COMPOSE_PROFILES=analytics` ekleyin ve servisi **henüz yayımlamadan** açın; Umami tablolarını ilk açılışta kendisi kurar:
+
+```sh
+gks up -d --wait umami
+```
+
+Panel varsayılan `admin` / `umami` hesabıyla gelir. Parolayı, panel internete açılmadan önce SSH tüneliyle değiştirin: kendi bilgisayarınızda `ssh -L 3001:127.0.0.1:3001 <sunucu>`, sonra tarayıcıda `http://localhost:3001`. Ardından panelde siteyi ekleyin ve `compose.env` dosyasına yazın (değerler gizli değildir):
+
+```sh
+GKS_STATS_ADDRESS=stats.gks.example.com
+GKS_UMAMI_URL=https://stats.gks.example.com
+GKS_UMAMI_WEBSITE_ID=<paneldeki Website ID>
+```
+
+```sh
+gks build frontend
+gks up -d --wait
+```
+
+Umami verisi `gksdemo_v1` yedeğine girmez; saklamak için `backup.sh` içine `umami` veritabanı için ikinci bir `pg_dump` ekleyin. Kapatmak için `GKS_UMAMI_*` ve `GKS_STATS_ADDRESS` satırlarını silip frontend'i yeniden derleyin; `umami` servisini `gks rm -sf umami` ile kaldırın ve `COMPOSE_PROFILES` satırını silin.
+
 ## Sınırlar
 
 Bu düzen tek sunuculudur: yüksek erişilebilirlik, otomatik yük devretme veya yönetilen veritabanı yedeği içermez. TLS sertifikası süresi dolmadan (varsayılan 825 gün) yeni sertifika üretilip PostgreSQL yeniden başlatılmalıdır. Secret yönetimi dosya izinlerine dayanır.

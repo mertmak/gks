@@ -2,6 +2,7 @@ import { useState } from 'react';
 import api from '../api/axios';
 import { usePendingAction } from '../hooks/usePendingAction';
 import ThemeSelect from '../components/ThemeSelect';
+import { analyticsEnabled } from '../utils/analytics';
 
 function Login({ setAuth, demo, sandbox = null, notice = null }) {
   const { pending, run } = usePendingAction();
@@ -67,13 +68,14 @@ function Login({ setAuth, demo, sandbox = null, notice = null }) {
       <section className="max-w-lg bg-surface p-8 rounded-2xl shadow-lg space-y-5">
         <h1 className="text-3xl font-black text-ink">GKS Demo</h1>
         <p>Personel, vardiya ve puantaj uygulamasını sentetik verilerle inceleyin. Demo salt okunurdur; fiziksel cihaz bağlantısı içermez.</p>
-        <button disabled={pending} onClick={enterDemo} className="w-full rounded-xl bg-primary text-white p-3 font-bold">{pending ? 'Demo açılıyor…' : 'Demoyu İncele'}</button>
+        <button data-umami-event="demo-ac" disabled={pending} onClick={enterDemo} className="w-full rounded-xl bg-primary text-white p-3 font-bold">{pending ? 'Demo açılıyor…' : 'Demoyu İncele'}</button>
         {sandbox && <div className="border-t border-line pt-5 space-y-3">
           <p className="text-sm text-muted">Kendi kopyanızda personel, kapı, vardiya ve izin ekleyin, veri üretin; puantajı sonuçlarla görün. Kopya yalnız size açıktır ve {sandbox} dakika sonra silinir.</p>
-          <button disabled={pending} onClick={enterSandbox} className="w-full rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 p-3 font-bold">{pending ? 'Hazırlanıyor…' : 'Kendi Simülasyon Alanını Başlat'}</button>
+          <button data-umami-event="simulasyon-alani-ac" disabled={pending} onClick={enterSandbox} className="w-full rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 p-3 font-bold">{pending ? 'Hazırlanıyor…' : 'Kendi Simülasyon Alanını Başlat'}</button>
         </div>}
         {error && <p role="alert" className="text-danger">{error}</p>}
         {warningMsg && <p role="status" className="text-warning text-sm font-bold text-center bg-warning-soft py-3 rounded-xl border border-warning-line">{warningMsg}</p>}
+        {analyticsEnabled && <p className="text-xs text-muted">Bu sitede çerezsiz, anonim ziyaret istatistiği tutulur.</p>}
       </section>
     </main>
   );
