@@ -174,8 +174,8 @@ function PeriodReport() {
           <button type="submit" disabled={invalid || loading} className="btn btn-primary">{loading ? 'Hesaplanıyor…' : 'Raporu Getir'}</button>
           <button type="button" onClick={() => move(-1)} disabled={!query.baslangic || loading} className="btn btn-secondary">‹ Önceki dönem</button>
           <button type="button" onClick={() => move(1)} disabled={!query.baslangic || loading} className="btn btn-secondary">Sonraki dönem ›</button>
-          <button type="button" onClick={print} disabled={!result} className="btn btn-secondary ml-auto">Yazdır</button>
-          <button type="button" onClick={() => setStatementIds(result.ozet.map(r => r.User_ID))} disabled={!result?.ozet.length || loading} className="btn btn-secondary">Kişi dökümlerini yazdır</button>
+          <button type="button" data-umami-event="donem-raporu-yazdir" onClick={print} disabled={!result} className="btn btn-secondary ml-auto">Yazdır</button>
+          <button type="button" data-umami-event="kisi-dokumleri-yazdir" onClick={() => setStatementIds(result.ozet.map(r => r.User_ID))} disabled={!result?.ozet.length || loading} className="btn btn-secondary">Kişi dökümlerini yazdır</button>
         </div>
       </form>
 
@@ -199,7 +199,7 @@ function PeriodReport() {
           <div className="flex items-center justify-between p-2">
             <h2 className="font-semibold text-ink">{userName(person)} — günlük döküm</h2>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setStatementIds([person])} className="btn btn-sm btn-secondary">İmzalı döküm yazdır</button>
+              <button type="button" data-umami-event="imzali-dokum-yazdir" onClick={() => setStatementIds([person])} className="btn btn-sm btn-secondary">İmzalı döküm yazdır</button>
               <button type="button" onClick={() => setPerson(null)} className="btn btn-sm btn-secondary">Kapat</button>
             </div>
           </div>

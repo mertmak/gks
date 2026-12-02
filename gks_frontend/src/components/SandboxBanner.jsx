@@ -26,8 +26,8 @@ export default function SandboxBanner({ expiresAt, referenceDate, onClose }) {
       <p className="flex-1 min-w-60"><strong>Kişisel simülasyon alanı</strong> · Değişiklikler yalnız sizin kopyanızda · Referans gün {referenceDate} · Kalan süre: {left} dk</p>
       {error && <p role="alert" className="text-danger font-bold">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" disabled={pending} onClick={reset} className="rounded-lg border border-amber-700/40 px-3 py-1 font-bold hover:bg-warning-line">Demo verisine sıfırla</button>
-        <button type="button" disabled={pending} onClick={onClose} className="rounded-lg bg-amber-900 text-white px-3 py-1 font-bold hover:bg-amber-800">Alanı kapat</button>
+        <button type="button" data-umami-event="simulasyon-alani-sifirla" disabled={pending} onClick={reset} className="rounded-lg border border-amber-700/40 px-3 py-1 font-bold hover:bg-warning-line">Demo verisine sıfırla</button>
+        <button type="button" data-umami-event="simulasyon-alani-kapat" disabled={pending} onClick={onClose} className="rounded-lg bg-amber-900 text-white px-3 py-1 font-bold hover:bg-amber-800">Alanı kapat</button>
       </div>
     </div>
   );

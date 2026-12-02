@@ -76,7 +76,7 @@ export default function Presence() {
         </div>
         <button type="submit" disabled={loading} className="btn btn-primary">Göster</button>
         <button type="button" onClick={now} disabled={loading} className="btn btn-secondary">Şimdi</button>
-        <button type="button" onClick={print} disabled={!people.length} className="btn btn-secondary ml-auto">Yazdır</button>
+        <button type="button" data-umami-event="iceridekiler-yazdir" onClick={print} disabled={!people.length} className="btn btn-secondary ml-auto">Yazdır</button>
       </form>
 
       {error && <p role="alert" className="p-3 bg-danger-soft text-danger rounded-lg">{error} <button type="button" onClick={refresh} className="underline">Tekrar dene</button></p>}

@@ -21,3 +21,13 @@
 {$GKS_REDIRECT_ADDRESSES} {
 	redir https://{$GKS_SITE_ADDRESS}{uri} permanent
 }
+
+# Visitor statistics (optional). Unset, this is the same kind of HTTP-only placeholder.
+{$GKS_STATS_ADDRESS} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy umami:3000
+}

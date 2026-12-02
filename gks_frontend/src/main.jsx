@@ -12,6 +12,9 @@ import '@fontsource/fira-sans/latin-ext-600.css';
 import '@fontsource/fira-sans/latin-700.css';
 import '@fontsource/fira-sans/latin-ext-700.css';
 import './index.css';
+import { loadAnalytics } from './utils/analytics';
+
+loadAnalytics();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
