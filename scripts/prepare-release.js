@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const allowedRoots = new Set(['.github', 'database', 'docs', 'gks_backend', 'gks_frontend', 'hosting', 'scripts']);
-const allowedRootFiles = new Set(['.gitignore', '.dockerignore', 'README.md', 'compose.yaml', 'compose.local.yaml', 'compose.hosting.yaml', 'LICENSE']);
+const allowedRootFiles = new Set(['.gitignore', '.dockerignore', 'README.md', 'README.en.md', 'compose.yaml', 'compose.local.yaml', 'compose.hosting.yaml', 'LICENSE']);
 const blockedDirectories = new Set(['.git', '.codex', '.agents', 'node_modules', 'logs', 'dist', 'build', 'coverage', '.npm']);
 const allowedExtensions = new Set(['.js', '.jsx', '.json', '.md', '.sql', '.yaml', '.yml', '.css', '.html', '.svg', '.png', '.conf', '.sh']);
 
