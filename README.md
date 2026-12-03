@@ -1,5 +1,7 @@
 # GKS
 
+**Türkçe** | [English](README.en.md)
+
 GKS; personel, kapı yetkisi, vardiya, izin ve devam/mesai akışlarını bir araya getiren bağımsız, kişisel bir full-stack portföy projesidir. Fiziksel cihaz katmanı sentetik geçiş kayıtlarıyla temsil edilir; uygulama ticari bir erişim kontrol ürünü değildir.
 
 V2.1 yayında. Salt okunur demo: **https://gksdemo.com** ("Demoyu İncele" ile giriş; veriler sentetik, değişiklik işlemleri kapalı). Tam yönetim işlemleri için aşağıdaki yerel kurulum kullanılabilir.
